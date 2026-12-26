@@ -19,10 +19,10 @@ const BOT_TOKEN = (process.env.BOT_TOKEN || "").trim();
 const CHANNEL_ID_RAW = (process.env.CHANNEL_ID || "").trim();
 const MONGODB_URI = (process.env.MONGODB_URI || "").trim();
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "";
-const SITE_NAME = (process.env.SITE_NAME || "RimDrive").trim();
+const SITE_NAME = (process.env.SITE_NAME || "DataCore").trim();
 
 const CHANNEL_NUMERIC = CHANNEL_ID_RAW.replace(/^-100/, "").replace(/^-/, "");
-const UPLOAD_DIR = path.join(os.tmpdir(), "rimdrive_uploads");
+const UPLOAD_DIR = path.join(os.tmpdir(), "datacore_uploads");
 fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 
 const app = express();
