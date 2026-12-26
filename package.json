@@ -1,5 +1,5 @@
 {
-  "name": "rimdrive-telegram-mirror",
+  "name": "datacore-telegram-mirror",
   "version": "1.0.0",
   "description": "Telegram MTProto-backed file mirror with dark neon purple UI",
   "main": "server.js",
