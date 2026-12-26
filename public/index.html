@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RimDrive</title>
+  <style>
+    :root {
+      --bg-main: #09080f;
+      --bg-card: #12101d;
+      --bg-elevated: #191628;
+      --bg-hover: #211c36;
+      --border: #2b2447;
+      --purple: #a855f7;
+      --purple-bright: #c084fc;
+      --purple-deep: #7e22ce;
+      --purple-glow: rgba(168, 85, 247, 0.38);
+      --pink-accent: #ec4899;
+      --text: #f3f0ff;
+      --text-muted: #9d94b8;
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background:
+        radial-gradient(circle at 15% 0%, rgba(168, 85, 247, 0.16), transparent 42%),
+        radial-gradient(circle at 85% 12%, rgba(236, 72, 153, 0.08), transparent 36%),
+        radial-gradient(circle at 50% 100%, rgba(126, 34, 206, 0.14), transparent 45%),
+        var(--bg-main);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Neon Purple Navbar */
+    .navbar {
+      background: rgba(18, 16, 29, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(168, 85, 247, 0.38);
+      box-shadow: 0 4px 24px rgba(168, 85, 247, 0.14);
+      padding: 12px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .nav-left { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+    .brand {
+      display: flex; align-items: center; gap: 10px;
+      color: #fff; text-decoration: none;
+      font-weight: 800; font-size: 1.35rem; letter-spacing: 0.4px;
+      text-shadow: 0 0 14px var(--purple-glow);
+    }
+    .brand-icon {
+      width: 32px; height: 32px; border-radius: 9px;
+      background: linear-gradient(135deg, var(--purple), var(--pink-accent));
+      color: #fff;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 1.05rem;
+      box-shadow: 0 0 18px var(--purple-glow);
+    }
+    .nav-link {
+      color: var(--text-muted); text-decoration: none; font-size: 0.94rem;
+      cursor: pointer; background: none; border: none; padding: 6px 10px;
+      border-radius: 6px; font-family: inherit; transition: 0.18s;
+    }
+    .nav-link:hover {
+      color: var(--purple-bright);
+      background: rgba(168, 85, 247, 0.14);
+    }
+    .search-form { display: flex; gap: 8px; align-items: center; }
+    .search-input {
+      padding: 8px 14px; border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-main); color: var(--text);
+      font-size: 0.9rem; width: 240px; max-width: 55vw; outline: none;
+      transition: 0.2s;
+    }
+    .search-input:focus {
+      border-color: var(--purple);
+      box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.24);
+    }
+    .search-btn {
+      padding: 8px 16px; border: none; border-radius: 8px;
+      background: linear-gradient(135deg, var(--purple), var(--purple-deep));
+      color: #fff; font-weight: 600; font-size: 0.88rem; cursor: pointer;
+      box-shadow: 0 0 14px rgba(168, 85, 247, 0.38);
+      transition: 0.18s;
+    }
+    .search-btn:hover {
+      filter: brightness(1.12);
+      box-shadow: 0 0 22px rgba(168, 85, 247, 0.6);
+    }
+
+    /* Main Container */
+    .main { flex: 1; width: 100%; max-width: 1120px; margin: 24px auto 36px; padding: 0 16px; }
+    .banner {
+      background: rgba(234, 179, 8, 0.12);
+      border: 1px solid rgba(234, 179, 8, 0.45);
+      color: #fde047;
+      padding: 11px 16px; border-radius: 10px;
+      margin-bottom: 16px; font-size: 0.9rem; display: none;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 12px 38px rgba(0, 0, 0, 0.6), 0 0 32px rgba(168, 85, 247, 0.1);
+    }
+    .card-header {
+      background: linear-gradient(90deg, rgba(126, 34, 206, 0.32), rgba(18, 16, 29, 0.96));
+      border-bottom: 1px solid var(--border);
+      padding: 13px 18px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .breadcrumbs {
+      background: rgba(9, 8, 15, 0.78);
+      border: 1px solid rgba(168, 85, 247, 0.34);
+      padding: 7px 14px; border-radius: 8px;
+      display: inline-flex; flex-wrap: wrap; align-items: center; gap: 7px;
+      font-size: 0.9rem;
+    }
+    .breadcrumbs a { color: var(--purple-bright); text-decoration: none; cursor: pointer; font-weight: 500; }
+    .breadcrumbs a:hover { color: #fff; text-shadow: 0 0 10px var(--purple); }
+    .crumb-sep { color: var(--text-muted); font-size: 0.85rem; }
+
+    .header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .admin-tools { display: none; gap: 8px; flex-wrap: wrap; }
+    .admin-tools.show { display: flex; }
+    .tool-btn {
+      padding: 7px 13px; border: 1px solid rgba(168, 85, 247, 0.45); border-radius: 8px;
+      background: rgba(168, 85, 247, 0.14); color: var(--text);
+      font-size: 0.84rem; font-weight: 600; cursor: pointer; transition: 0.18s;
+    }
+    .tool-btn:hover {
+      background: var(--purple); color: #fff;
+      box-shadow: 0 0 14px var(--purple-glow);
+    }
+    .tool-btn.danger {
+      border-color: rgba(239, 68, 68, 0.5);
+      background: rgba(239, 68, 68, 0.14); color: #fca5a5;
+    }
+    .tool-btn.danger:hover { background: var(--danger); color: #fff; box-shadow: 0 0 12px rgba(239, 68, 68, 0.4); }
+
+    /* List View */
+    .item-list { list-style: none; margin: 0; padding: 0; }
+    .item-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 13px 18px;
+      border-bottom: 1px solid rgba(43, 36, 71, 0.72);
+      background: transparent;
+      transition: background 0.15s, border-color 0.15s, transform 0.15s;
+    }
+    .item-row:hover { background: var(--bg-hover); }
+    .item-row:last-child { border-bottom: none; }
+    .item-main {
+      display: flex; align-items: center; gap: 12px;
+      min-width: 0; flex: 1; text-decoration: none; color: var(--text); cursor: pointer;
+    }
+    .item-name { font-size: 0.96rem; font-weight: 500; word-break: break-word; }
+    .item-main:hover .item-name { color: var(--purple-bright); text-shadow: 0 0 8px rgba(192, 132, 252, 0.35); }
+    .item-path-hint { font-size: 0.78rem; color: var(--text-muted); margin-left: 6px; }
+    .item-icon {
+      width: 28px; height: 28px; border-radius: 7px;
+      background: rgba(168, 85, 247, 0.12);
+      border: 1px solid rgba(168, 85, 247, 0.28);
+      flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;
+      font-size: 1rem;
+    }
+    .folder-svg {
+      width: 22px; height: 22px; fill: var(--purple-bright); flex-shrink: 0;
+      filter: drop-shadow(0 0 7px rgba(168, 85, 247, 0.55));
+    }
+    .item-meta { display: flex; align-items: center; gap: 8px; flex-shrink: 0; flex-wrap: wrap; }
+    .size-badge {
+      font-size: 0.78rem; color: var(--purple-bright);
+      background: rgba(168, 85, 247, 0.12);
+      border: 1px solid rgba(168, 85, 247, 0.25);
+      padding: 3px 9px; border-radius: 999px; white-space: nowrap;
+    }
+    .act-btn {
+      padding: 5px 10px; border: 1px solid var(--border); border-radius: 6px;
+      background: var(--bg-elevated); color: var(--text);
+      font-size: 0.78rem; font-weight: 500; cursor: pointer; text-decoration: none;
+      transition: 0.16s;
+    }
+    .act-btn:hover { border-color: var(--purple); color: var(--purple-bright); }
+    .act-btn.dl {
+      background: linear-gradient(135deg, var(--purple), var(--purple-deep));
+      border-color: var(--purple); color: #fff;
+      box-shadow: 0 0 10px rgba(168, 85, 247, 0.3);
+    }
+    .act-btn.dl:hover { filter: brightness(1.12); color: #fff; box-shadow: 0 0 16px rgba(168, 85, 247, 0.55); }
+    .act-btn.del { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
+    .act-btn.del:hover { background: var(--danger); color: #fff; }
+
+    /* Grid View */
+    .item-list.grid-view {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+      padding: 18px;
+    }
+    .item-list.grid-view .item-row {
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: space-between;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 15px;
+      background: var(--bg-elevated);
+      gap: 14px;
+    }
+    .item-list.grid-view .item-row:hover {
+      border-color: var(--purple);
+      box-shadow: 0 0 20px rgba(168, 85, 247, 0.24);
+      transform: translateY(-2px);
+    }
+    .item-list.grid-view .item-main {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .item-list.grid-view .item-meta { justify-content: flex-start; }
+
+    .empty-state { padding: 44px 16px; text-align: center; color: var(--text-muted); font-size: 0.95rem; grid-column: 1 / -1; }
+    .card-footer {
+      background: rgba(9, 8, 15, 0.65);
+      padding: 12px 16px; text-align: center;
+      font-size: 0.86rem; color: var(--text-muted);
+      border-top: 1px solid var(--border);
+    }
+
+    /* Footer */
+    .site-footer {
+      background: var(--bg-card);
+      border-top: 1px solid rgba(168, 85, 247, 0.3);
+      width: 100%; margin-top: auto;
+      padding: 15px 24px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+      font-size: 0.88rem; color: var(--text-muted);
+    }
+    .site-footer a { color: var(--purple-bright); text-decoration: none; cursor: pointer; }
+    .site-footer a:hover { text-decoration: underline; }
+
+    /* Modals */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(5, 4, 10, 0.82); backdrop-filter: blur(6px);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 999;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: var(--bg-card);
+      border: 1px solid rgba(168, 85, 247, 0.48);
+      border-radius: 14px;
+      width: 100%; max-width: 450px; padding: 22px; color: var(--text);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.72), 0 0 32px rgba(168, 85, 247, 0.22);
+    }
+    .modal.wide { max-width: 920px; }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 10px; }
+    .modal-title { margin: 0; font-size: 1.06rem; color: var(--purple-bright); word-break: break-word; }
+    .close-btn { background: none; border: none; color: var(--text-muted); font-size: 1.45rem; cursor: pointer; line-height: 1; }
+    .close-btn:hover { color: #fff; }
+    .field {
+      width: 100%; padding: 10px 13px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--bg-main); color: #fff;
+      font-size: 0.94rem; margin-bottom: 13px; outline: none;
+    }
+    .field:focus { border-color: var(--purple); box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.22); }
+    .primary-btn {
+      width: 100%; padding: 10px 14px; border: none; border-radius: 8px;
+      background: linear-gradient(135deg, var(--purple), var(--purple-deep));
+      color: #fff; font-weight: 600; cursor: pointer; font-size: 0.95rem;
+      box-shadow: 0 0 16px rgba(168, 85, 247, 0.38);
+    }
+    .primary-btn:hover { filter: brightness(1.1); }
+    .primary-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .progress-wrap { width: 100%; height: 10px; background: var(--bg-main); border-radius: 6px; overflow: hidden; margin: 8px 0 10px; display: none; border: 1px solid var(--border); }
+    .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--purple), var(--pink-accent)); transition: width 0.15s; }
+    .hint { font-size: 0.82rem; color: var(--text-muted); margin: 8px 0 0; line-height: 1.5; }
+    .hint code { color: var(--purple-bright); background: rgba(168, 85, 247, 0.14); padding: 1px 5px; border-radius: 4px; }
+    .preview-box { background: #06050a; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; text-align: center; }
+    .preview-box video, .preview-box img { max-width: 100%; max-height: 70vh; display: block; margin: 0 auto; }
+    .preview-box iframe { width: 100%; height: 70vh; border: none; background: #fff; }
+    .preview-box audio { width: 100%; margin: 24px 0; }
+    .preview-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+    .toast {
+      position: fixed; bottom: 22px; right: 22px;
+      background: linear-gradient(135deg, var(--purple), var(--purple-deep));
+      color: #fff; padding: 10px 18px; border-radius: 9px;
+      font-size: 0.88rem; font-weight: 500; display: none; z-index: 1000;
+      box-shadow: 0 6px 24px rgba(168, 85, 247, 0.5);
+    }
+
+    @media (max-width: 640px) {
+      .item-row { flex-direction: column; align-items: flex-start; gap: 10px; }
+      .item-meta { width: 100%; justify-content: flex-end; }
+      .search-form { width: 100%; }
+      .search-input { flex: 1; max-width: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-left">
+      <a class="brand" href="/" onclick="goHome(event)">
+        <span class="brand-icon">⚡</span>
+        <span id="brandName">RimDrive</span>
+      </a>
+      <a class="nav-link" href="/" onclick="goHome(event)">Home</a>
+      <button class="nav-link" id="adminNavBtn" onclick="openAdminOrLogout()">Admin</button>
+    </div>
+    <form class="search-form" onsubmit="doSearch(event)">
+      <input id="searchInput" class="search-input" type="search" placeholder="ফাইল বা ফোল্ডার খুঁজুন..." />
+      <button class="search-btn" type="submit">Search</button>
+    </form>
+  </header>
+
+  <main class="main">
+    <div id="channelBanner" class="banner"></div>
+
+    <section class="card">
+      <div class="card-header">
+        <div class="breadcrumbs" id="breadcrumbs">
+          <a onclick="navigateFolder(null)">🏠 Home</a>
+        </div>
+        <div class="header-right">
+          <button class="tool-btn" id="viewToggleBtn" onclick="toggleView()">⊞ Grid</button>
+          <div class="admin-tools" id="adminTools">
+            <button class="tool-btn" onclick="openModal('folderModal')">+ New Folder</button>
+            <button class="tool-btn" onclick="openModal('uploadModal')">↑ Upload</button>
+            <button class="tool-btn danger" onclick="logoutAdmin()">Logout</button>
+          </div>
+        </div>
+      </div>
+
+      <ul class="item-list" id="itemList">
+        <li class="empty-state">Loading...</li>
+      </ul>
+
+      <div class="card-footer" id="cardFooter">—</div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span id="footerCopy">© 2026 - RimDrive, All Rights Reserved.</span>
+    <a onclick="window.scrollTo({top:0, behavior:'smooth'})">↑ Back to top</a>
+  </footer>
+
+  <!-- Admin Login Modal -->
+  <div class="modal-bg" id="loginModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 class="modal-title">Admin Login</h3>
+        <button class="close-btn" onclick="closeModal('loginModal')">×</button>
+      </div>
+      <form onsubmit="submitLogin(event)">
+        <input id="adminPassInput" class="field" type="password" placeholder="ADMIN_PASSWORD লিখুন" required />
+        <button class="primary-btn" type="submit">Login</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- New Folder Modal -->
+  <div class="modal-bg" id="folderModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 class="modal-title">নতুন ফোল্ডার তৈরি করুন</h3>
+        <button class="close-btn" onclick="closeModal('folderModal')">×</button>
+      </div>
+      <form onsubmit="submitNewFolder(event)">
+        <input id="newFolderName" class="field" type="text" placeholder="যেমন: Movies, Slides বা CSE207" required />
+        <button class="primary-btn" type="submit">Create Folder</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Upload Modal -->
+  <div class="modal-bg" id="uploadModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 class="modal-title">ফাইল আপলোড করুন (সর্বোচ্চ ২ GB)</h3>
+        <button class="close-btn" onclick="closeModal('uploadModal')">×</button>
+      </div>
+      <form onsubmit="submitUpload(event)">
+        <input id="uploadFileInput" class="field" type="file" required />
+        <div class="progress-wrap" id="progressWrap"><div class="progress-bar" id="progressBar"></div></div>
+        <button id="uploadSubmitBtn" class="primary-btn" type="submit">Upload</button>
+        <p class="hint" id="uploadStatus">বড় মুভি সরাসরি আপনার Telegram প্রাইভেট চ্যানেলে পাঠিয়ে ক্যাপশনে <code>/Movies/Hollywood</code> লিখলেও অটোমেটিক এই ওয়েবসাইটে যুক্ত হয়ে যাবে।</p>
+      </form>
+    </div>
+  </div>
+
+  <!-- Preview Modal -->
+  <div class="modal-bg" id="previewModal">
+    <div class="modal wide">
+      <div class="modal-head">
+        <h3 class="modal-title" id="previewTitle">Preview</h3>
+        <button class="close-btn" onclick="closePreview()">×</button>
+      </div>
+      <div class="preview-box" id="previewBox"></div>
+      <div class="preview-actions" id="previewActions"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    let currentFolderId = null;
+    let isAdminUser = false;
+    let siteName = "RimDrive";
+    let isGridView = localStorage.getItem("mirror_view") === "grid";
+    const itemsMap = new Map();
+
+    const folderIconSvg = `<svg class="folder-svg" viewBox="0 0 24 24"><path d="M10 4l2 2h8a2 2 0 012 2v10a2 2 0 01-2 2H4a2 2 0 01-2-2V6a2 2 0 012-2h6z"/></svg>`;
+
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, (c) => ({
+        "&": "&", "<": "<", ">": ">", '"': """, "'": "'"
+      }[c]));
+    }
+
+    function fmtSize(bytes) {
+      const n = Number(bytes || 0);
+      if (!n) return "—";
+      const units = ["B", "KB", "MB", "GB", "TB"];
+      let i = 0, v = n;
+      while (v >= 1024 && i < units.length - 1) { v /= 1024; i++; }
+      return `${v.toFixed(i ? 2 : 0)} ${units[i]}`;
+    }
+
+    function fileEmoji(name, mime) {
+      const m = (mime || "").toLowerCase();
+      const l = (name || "").toLowerCase();
+      if (m.startsWith("video/") || /\.(mp4|mkv|webm|mov|avi)$/.test(l)) return "🎬";
+      if (m.startsWith("audio/") || /\.(mp3|wav|ogg|flac|m4a)$/.test(l)) return "🎵";
+      if (m.startsWith("image/") || /\.(png|jpe?g|gif|webp)$/.test(l)) return "🖼️";
+      if (m === "application/pdf" || l.endsWith(".pdf")) return "📕";
+      if (/\.(zip|rar|7z|tar|gz)$/.test(l)) return "🗜️";
+      if (/\.(pptx?|docx?|xlsx?)$/.test(l)) return "📊";
+      return "📄";
+    }
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      setTimeout(() => { el.style.display = "none"; }, 2600);
+    }
+
+    function applyViewMode() {
+      const list = document.getElementById("itemList");
+      const btn = document.getElementById("viewToggleBtn");
+      list.classList.toggle("grid-view", isGridView);
+      btn.textContent = isGridView ? "☰ List" : "⊞ Grid";
+    }
+
+    function toggleView() {
+      isGridView = !isGridView;
+      localStorage.setItem("mirror_view", isGridView ? "grid" : "list");
+      applyViewMode();
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add("open"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+    function closePreview() {
+      document.getElementById("previewBox").innerHTML = "";
+      closeModal("previewModal");
+    }
+
+    async function loadConfig() {
+      const res = await fetch("/api/config");
+      const data = await res.json();
+      siteName = data.siteName || "RimDrive";
+      isAdminUser = Boolean(data.isAdmin);
+      document.title = siteName;
+      document.getElementById("brandName").textContent = siteName;
+      document.getElementById("footerCopy").textContent = `© 2026 - ${siteName}, All Rights Reserved.`;
+      document.getElementById("adminTools").classList.toggle("show", isAdminUser);
+      document.getElementById("adminNavBtn").textContent = isAdminUser ? "Admin ✓" : "Admin";
+
+      const banner = document.getElementById("channelBanner");
+      if (!data.dbReady) {
+        banner.style.display = "block";
+        banner.textContent = "MongoDB কানেক্ট হচ্ছে বা MONGODB_URI সেট করা হয়নি। Render Environment Variables চেক করুন।";
+      } else if (!data.tgReady) {
+        banner.style.display = "block";
+        banner.textContent = "Telegram ক্লায়েন্ট কানেক্ট হচ্ছে বা API_ID / API_HASH / BOT_TOKEN চেক করুন।";
+      } else if (!data.channelLinked) {
+        banner.style.display = "block";
+        banner.textContent = "শেষ কাজ: আপনার Private Telegram Channel-এ যেকোনো একটি 'ping' মেসেজ পাঠান, তারপর পেজটি রিফ্রেশ করুন।";
+      } else {
+        banner.style.display = "none";
+      }
+    }
+
+    function renderBreadcrumbs(crumbs, searchQuery) {
+      const box = document.getElementById("breadcrumbs");
+      let html = `<a onclick="navigateFolder(null)">🏠 Home</a>`;
+      if (searchQuery) {
+        html += ` <span class="crumb-sep">/</span> <span>Search: "${esc(searchQuery)}"</span>`;
+      } else {
+        for (const c of crumbs) {
+          html += ` <span class="crumb-sep">/</span> <a onclick="navigateFolder('${esc(c._id)}')">${esc(c.name)}</a>`;
+        }
+      }
+      box.innerHTML = html;
+    }
+
+    function renderItems(items, isSearch = false) {
+      const list = document.getElementById("itemList");
+      const footer = document.getElementById("cardFooter");
+      itemsMap.clear();
+      for (const it of items) itemsMap.set(it._id, it);
+
+      if (!items.length) {
+        list.innerHTML = `<li class="empty-state">${isSearch ? "কোনো ফাইল বা ফোল্ডার পাওয়া যায়নি।" : "এই ফোল্ডারে এখনো কিছু আপলোড করা হয়নি।"}</li>`;
+        footer.textContent = "0 items";
+        return;
+      }
+
+      let folders = 0, files = 0;
+      list.innerHTML = items.map((it) => {
+        const isFolder = it.type === "folder";
+        if (isFolder) folders++; else files++;
+
+        const pathHint = isSearch && it.folderPath ? `<span class="item-path-hint">(${esc(it.folderPath)})</span>` : "";
+        const iconHtml = isFolder ? folderIconSvg : `<span class="item-icon">${fileEmoji(it.name, it.mimeType)}</span>`;
+
+        const adminBtns = isAdminUser
+          ? `<button class="act-btn" onclick="renameItemById('${esc(it._id)}')">Rename</button>
+             <button class="act-btn del" onclick="deleteItemById('${esc(it._id)}')">Del</button>`
+          : "";
+
+        if (isFolder) {
+          return `<li class="item-row">
+            <div class="item-main" onclick="navigateFolder('${esc(it._id)}')">
+              ${iconHtml}
+              <span class="item-name">${esc(it.name)}${pathHint}</span>
+            </div>
+            <div class="item-meta">${adminBtns}</div>
+          </li>`;
+        }
+
+        return `<li class="item-row">
+          <div class="item-main" onclick="openPreviewById('${esc(it._id)}')">
+            ${iconHtml}
+            <span class="item-name">${esc(it.name)}${pathHint}</span>
+          </div>
+          <div class="item-meta">
+            <span class="size-badge">${fmtSize(it.size)}</span>
+            <button class="act-btn" onclick="copyLink('${esc(it._id)}')">Copy</button>
+            <a class="act-btn dl" href="/dl/${esc(it._id)}">Download</a>
+            ${adminBtns}
+          </div>
+        </li>`;
+      }).join("");
+
+      const fText = files === 0 ? "0 Files" : `${files} File${files > 1 ? "s" : ""}`;
+      footer.textContent = `${folders ? `${folders} Folder${folders > 1 ? "s" : ""} • ` : ""}${fText}`;
+    }
+
+    async function loadFolder(folderId, pushUrl = true) {
+      currentFolderId = folderId || null;
+      document.getElementById("searchInput").value = "";
+      if (pushUrl) {
+        const u = currentFolderId ? `?folder=${encodeURIComponent(currentFolderId)}` : "/";
+        history.pushState({ folderId: currentFolderId }, "", u);
+      }
+      const list = document.getElementById("itemList");
+      list.innerHTML = `<li class="empty-state">Loading...</li>`;
+      const q = currentFolderId ? `?parentId=${encodeURIComponent(currentFolderId)}` : "";
+      const res = await fetch(`/api/list${q}`);
+      const data = await res.json();
+      if (!res.ok) {
+        list.innerHTML = `<li class="empty-state">${esc(data.error || "লোড করতে সমস্যা হয়েছে।")}</li>`;
+        return;
+      }
+      renderBreadcrumbs(data.breadcrumbs || [], null);
+      renderItems(data.items || [], false);
+    }
+
+    function navigateFolder(folderId) { loadFolder(folderId, true); }
+    function goHome(e) { e.preventDefault(); loadFolder(null, true); }
+
+    async function doSearch(e) {
+      e.preventDefault();
+      const q = document.getElementById("searchInput").value.trim();
+      if (!q) return loadFolder(currentFolderId, false);
+      const res = await fetch(`/api/search?q=${encodeURIComponent(q)}`);
+      const data = await res.json();
+      renderBreadcrumbs([], q);
+      renderItems(data.items || [], true);
+    }
+
+    function openPreviewById(id) {
+      const it = itemsMap.get(id);
+      if (!it) return;
+      const box = document.getElementById("previewBox");
+      const actions = document.getElementById("previewActions");
+      document.getElementById("previewTitle").textContent = it.name;
+      const streamUrl = `/stream/${encodeURIComponent(id)}`;
+      const dlUrl = `/dl/${encodeURIComponent(id)}`;
+      const lower = (it.name || "").toLowerCase();
+      const m = (it.mimeType || "").toLowerCase();
+
+      if (m.startsWith("video/") || /\.(mp4|mkv|webm|mov|m4v)$/.test(lower)) {
+        box.innerHTML = `<video controls autoplay playsinline src="${streamUrl}"></video>`;
+      } else if (m.startsWith("audio/") || /\.(mp3|wav|ogg|flac|m4a)$/.test(lower)) {
+        box.innerHTML = `<audio controls autoplay src="${streamUrl}"></audio>`;
+      } else if (m.startsWith("image/") || /\.(png|jpe?g|gif|webp)$/.test(lower)) {
+        box.innerHTML = `<img src="${streamUrl}" alt="${esc(it.name)}" />`;
+      } else if (m === "application/pdf" || lower.endsWith(".pdf")) {
+        box.innerHTML = `<iframe src="${streamUrl}"></iframe>`;
+      } else {
+        box.innerHTML = `<div class="empty-state">এই ফরম্যাটটি সরাসরি প্রিভিউ করা যাচ্ছে না—নিচের Download বাটনে ক্লিক করুন।</div>`;
+      }
+
+      actions.innerHTML = `
+        <button class="act-btn" onclick="copyLink('${esc(id)}')">Copy Link</button>
+        <a class="act-btn" href="${streamUrl}" target="_blank" rel="noopener">Open in Tab</a>
+        <a class="act-btn dl" href="${dlUrl}">Download</a>
+      `;
+      openModal("previewModal");
+    }
+
+    async function copyLink(id) {
+      const link = `${location.origin}/dl/${id}`;
+      try {
+        await navigator.clipboard.writeText(link);
+        toast("ডাউনলোড লিংক কপি হয়েছে!");
+      } catch {
+        prompt("লিংকটি কপি করুন:", link);
+      }
+    }
+
+    function openAdminOrLogout() {
+      if (isAdminUser) toast("আপনি ইতিমধ্যেই Admin হিসেবে লগইন আছেন।");
+      else openModal("loginModal");
+    }
+
+    async function submitLogin(e) {
+      e.preventDefault();
+      const password = document.getElementById("adminPassInput").value;
+      const res = await fetch("/api/admin/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password }),
+      });
+      const data = await res.json();
+      if (!res.ok) return toast(data.error || "লগইন ব্যর্থ হয়েছে।");
+      document.getElementById("adminPassInput").value = "";
+      closeModal("loginModal");
+      await loadConfig();
+      await loadFolder(currentFolderId, false);
+      toast("Admin লগইন সফল!");
+    }
+
+    async function logoutAdmin() {
+      await fetch("/api/admin/logout", { method: "POST" });
+      await loadConfig();
+      await loadFolder(currentFolderId, false);
+      toast("লগআউট হয়েছে।");
+    }
+
+    async function submitNewFolder(e) {
+      e.preventDefault();
+      const name = document.getElementById("newFolderName").value.trim();
+      if (!name) return;
+      const res = await fetch("/api/admin/folder", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, parentId: currentFolderId }),
+      });
+      const data = await res.json();
+      if (!res.ok) return toast(data.error || "ফোল্ডার তৈরি হয়নি।");
+      document.getElementById("newFolderName").value = "";
+      closeModal("folderModal");
+      toast("নতুন ফোল্ডার তৈরি হয়েছে!");
+      loadFolder(currentFolderId, false);
+    }
+
+    function submitUpload(e) {
+      e.preventDefault();
+      const input = document.getElementById("uploadFileInput");
+      if (!input.files.length) return;
+      const btn = document.getElementById("uploadSubmitBtn");
+      const wrap = document.getElementById("progressWrap");
+      const bar = document.getElementById("progressBar");
+      const status = document.getElementById("uploadStatus");
+
+      const fd = new FormData();
+      fd.append("file", input.files[0]);
+      if (currentFolderId) fd.append("parentId", currentFolderId);
+
+      btn.disabled = true;
+      wrap.style.display = "block";
+      bar.style.width = "0%";
+      status.textContent = "সার্ভারে আপলোড হচ্ছে...";
+
+      const xhr = new XMLHttpRequest();
+      xhr.open("POST", "/api/admin/upload");
+      xhr.upload.onprogress = (ev) => {
+        if (ev.lengthComputable) {
+          const pct = Math.round((ev.loaded / ev.total) * 100);
+          bar.style.width = pct + "%";
+          status.textContent = pct < 100
+            ? `সার্ভারে আপলোড হচ্ছে... ${pct}%`
+            : "Telegram চ্যানেলে সেভ হচ্ছে (অপেক্ষা করুন)...";
+        }
+      };
+      xhr.onload = () => {
+        btn.disabled = false;
+        let data = {};
+        try { data = JSON.parse(xhr.responseText); } catch {}
+        if (xhr.status >= 200 && xhr.status < 300) {
+          input.value = "";
+          wrap.style.display = "none";
+          closeModal("uploadModal");
+          toast("ফাইল সফলভাবে আপলোড হয়েছে!");
+          loadFolder(currentFolderId, false);
+        } else {
+          status.textContent = data.error || "আপলোড ব্যর্থ হয়েছে।";
+        }
+      };
+      xhr.onerror = () => {
+        btn.disabled = false;
+        status.textContent = "নেটওয়ার্ক এরর হয়েছে।";
+      };
+      xhr.send(fd);
+    }
+
+    async function renameItemById(id) {
+      const it = itemsMap.get(id);
+      if (!it) return;
+      const name = prompt("নতুন নাম লিখুন:", it.name);
+      if (!name || name.trim() === it.name) return;
+      const res = await fetch(`/api/admin/item/${encodeURIComponent(id)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: name.trim() }),
+      });
+      const data = await res.json();
+      if (!res.ok) return toast(data.error || "নাম পরিবর্তন হয়নি।");
+      toast("নাম পরিবর্তন হয়েছে!");
+      loadFolder(currentFolderId, false);
+    }
+
+    async function deleteItemById(id) {
+      const it = itemsMap.get(id);
+      if (!it) return;
+      const isFolder = it.type === "folder";
+      const msg = isFolder
+        ? `"${it.name}" ফোল্ডার ও এর ভেতরের সব ফাইল ডিলিট করতে চান?`
+        : `"${it.name}" ফাইলটি ডিলিট করতে চান?`;
+      if (!confirm(msg)) return;
+      const res = await fetch(`/api/admin/item/${encodeURIComponent(id)}`, { method: "DELETE" });
+      const data = await res.json();
+      if (!res.ok) return toast(data.error || "ডিলিট হয়নি।");
+      toast("ডিলিট হয়েছে!");
+      loadFolder(currentFolderId, false);
+    }
+
+    window.addEventListener("popstate", () => {
+      const params = new URLSearchParams(location.search);
+      loadFolder(params.get("folder"), false);
+    });
+
+    (async function init() {
+      applyViewMode();
+      await loadConfig();
+      const params = new URLSearchParams(location.search);
+      await loadFolder(params.get("folder"), false);
+    })();
+  </script>
+</body>
+</html>
