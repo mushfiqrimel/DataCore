@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RimDrive</title>
+  <title>DataCore</title>
   <style>
     :root {
       --bg-main: #09080f;
@@ -316,7 +316,7 @@
     <div class="nav-left">
       <a class="brand" href="/" onclick="goHome(event)">
         <span class="brand-icon">⚡</span>
-        <span id="brandName">RimDrive</span>
+        <span id="brandName">DataCore</span>
       </a>
       <a class="nav-link" href="/" onclick="goHome(event)">Home</a>
       <button class="nav-link" id="adminNavBtn" onclick="openAdminOrLogout()">Admin</button>
@@ -354,7 +354,7 @@
   </main>
 
   <footer class="site-footer">
-    <span id="footerCopy">© 2026 - RimDrive, All Rights Reserved.</span>
+    <span id="footerCopy">© 2026 - DataCore, All Rights Reserved.</span>
     <a onclick="window.scrollTo({top:0, behavior:'smooth'})">↑ Back to top</a>
   </footer>
 
@@ -419,7 +419,7 @@
   <script>
     let currentFolderId = null;
     let isAdminUser = false;
-    let siteName = "RimDrive";
+    let siteName = "DataCore";
     let isGridView = localStorage.getItem("mirror_view") === "grid";
     const itemsMap = new Map();
 
@@ -493,7 +493,7 @@
     async function loadConfig() {
       const res = await fetch("/api/config");
       const data = await res.json();
-      siteName = data.siteName || "RimDrive";
+      siteName = data.siteName || "DataCore";
       isAdminUser = Boolean(data.isAdmin);
       document.title = siteName;
       document.getElementById("brandName").textContent = siteName;
