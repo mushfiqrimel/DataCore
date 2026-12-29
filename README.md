@@ -1,6 +1,6 @@
 # DataCore
 
-A self-hosted, Telegram MTProto-backed file mirror and media streaming web app indexed with MongoDB Atlas, featuring a dark neon purple UI.
+A self-hosted, Telegram MTProto-backed file mirror and media streaming web app indexed with MongoDB Atlas, featuring a neon purple UI.
 
 > **Live Demo:** https://datacore-nlu2.onrender.com *(Free tier instance may take ~50s to wake up after inactivity. Remove this line if hosting private files.)*
 
